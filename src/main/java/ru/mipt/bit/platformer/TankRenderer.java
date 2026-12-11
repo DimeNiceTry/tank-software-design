@@ -1,6 +1,5 @@
 package ru.mipt.bit.platformer;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
@@ -12,14 +11,12 @@ import static ru.mipt.bit.platformer.util.GdxGameUtils.drawTextureRegionUnscaled
 public final class TankRenderer implements EntityRenderer {
 
     private final Tank tank;
-    private final Texture texture;
     private final TextureRegion graphics;
     private final Rectangle rectangle;
 
-    public TankRenderer(Tank tank) {
+    public TankRenderer(Tank tank, TextureRegion graphics) {
         this.tank = tank;
-        texture = new Texture("images/tank_blue.png");
-        graphics = new TextureRegion(texture);
+        this.graphics = graphics;
         rectangle = createBoundingRectangle(graphics);
     }
 
@@ -37,10 +34,5 @@ public final class TankRenderer implements EntityRenderer {
                 rectangle,
                 tank.getDirection().getRotation()
         );
-    }
-
-    @Override
-    public void dispose() {
-        texture.dispose();
     }
 }

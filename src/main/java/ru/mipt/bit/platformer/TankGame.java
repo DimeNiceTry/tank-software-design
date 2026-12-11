@@ -2,7 +2,12 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.GridPoint2;
+import com.badlogic.gdx.math.Interpolation;
 import ru.mipt.bit.platformer.util.Direction;
 
 import java.util.Arrays;
@@ -16,6 +21,9 @@ public final class TankGame extends ApplicationAdapter {
     private Tank tank;
     private KeyboardHandler keyboardHandler;
     private GameRenderer renderer;
+    private TiledMap background;
+    private Texture tankTexture;
+    private Texture treeTexture;
 
     @Override
     public void create() {
@@ -33,9 +41,12 @@ public final class TankGame extends ApplicationAdapter {
         keyboardHandler.bind(RIGHT, () -> tank.move(Direction.RIGHT));
         keyboardHandler.bind(D, () -> tank.move(Direction.RIGHT));
 
-        renderer = new GameRenderer(Arrays.asList(
-                new TankRenderer(tank),
-                new TreeRenderer(tree)
+        background = new TmxMapLoader().load("level.tmx");
+        tankTexture = new Texture("images/tank_blue.png");
+        treeTexture = new Texture("images/greenTree.png");
+        renderer = new GameRenderer(background, Interpolation.smooth, Arrays.asList(
+                new TankRenderer(tank, new TextureRegion(tankTexture)),
+                new TreeRenderer(tree, new TextureRegion(treeTexture))
         ));
     }
 
@@ -48,6 +59,17 @@ public final class TankGame extends ApplicationAdapter {
 
     @Override
     public void dispose() {
-        renderer.dispose();
+        if (renderer != null) {
+            renderer.dispose();
+        }
+        if (background != null) {
+            background.dispose();
+        }
+        if (tankTexture != null) {
+            tankTexture.dispose();
+        }
+        if (treeTexture != null) {
+            treeTexture.dispose();
+        }
     }
 }
