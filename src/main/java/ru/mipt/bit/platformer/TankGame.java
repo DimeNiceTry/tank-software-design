@@ -5,19 +5,27 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
-import ru.mipt.bit.platformer.util.Direction;
+import ru.mipt.bit.platformer.graphics.GameRenderer;
+import ru.mipt.bit.platformer.graphics.TankRenderer;
+import ru.mipt.bit.platformer.graphics.TreeRenderer;
+import ru.mipt.bit.platformer.input.KeyboardHandler;
+import ru.mipt.bit.platformer.model.Level;
+import ru.mipt.bit.platformer.model.LevelSource;
+import ru.mipt.bit.platformer.model.Tank;
 
 import java.util.Arrays;
 
 import static com.badlogic.gdx.Input.Keys.*;
+import static ru.mipt.bit.platformer.graphics.GdxGameUtils.getSingleLayer;
 
 public final class TankGame extends ApplicationAdapter {
 
     private static final float TANK_MOVEMENT_DURATION = 0.4f;
 
+    private final LevelSource levelSource;
     private Tank tank;
     private KeyboardHandler keyboardHandler;
     private GameRenderer renderer;
@@ -25,12 +33,26 @@ public final class TankGame extends ApplicationAdapter {
     private Texture tankTexture;
     private Texture treeTexture;
 
+    public TankGame(LevelSource levelSource) {
+        this.levelSource = levelSource;
+    }
+
     @Override
     public void create() {
-        Tree tree = new Tree(new GridPoint2(1, 3));
-        GameField field = new GameField(Arrays.asList(tree));
+        Level level = levelSource.load();
+        background = new TmxMapLoader().load("level.tmx");
+        try {
+            TiledMapTileLayer ground = getSingleLayer(background);
+            level.requireSize(ground.getWidth(), ground.getHeight());
+        } catch (IllegalArgumentException exception) {
+            background.dispose();
+            background = null;
+            throw exception;
+        }
 
-        tank = new Tank(field, new GridPoint2(1, 1), TANK_MOVEMENT_DURATION);
+        GameField field = new GameField(level.getWidth(), level.getHeight(), level.getTrees());
+
+        tank = new Tank(field, level.getTankStart(), TANK_MOVEMENT_DURATION);
         keyboardHandler = new KeyboardHandler(Gdx.input::isKeyPressed);
         keyboardHandler.bind(UP, () -> tank.move(Direction.UP));
         keyboardHandler.bind(W, () -> tank.move(Direction.UP));
@@ -41,12 +63,11 @@ public final class TankGame extends ApplicationAdapter {
         keyboardHandler.bind(RIGHT, () -> tank.move(Direction.RIGHT));
         keyboardHandler.bind(D, () -> tank.move(Direction.RIGHT));
 
-        background = new TmxMapLoader().load("level.tmx");
         tankTexture = new Texture("images/tank_blue.png");
         treeTexture = new Texture("images/greenTree.png");
         renderer = new GameRenderer(background, Interpolation.smooth, Arrays.asList(
                 new TankRenderer(tank, new TextureRegion(tankTexture)),
-                new TreeRenderer(tree, new TextureRegion(treeTexture))
+                new TreeRenderer(level.getTrees(), new TextureRegion(treeTexture))
         ));
     }
 
