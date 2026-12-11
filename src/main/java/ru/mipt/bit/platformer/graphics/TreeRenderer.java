@@ -1,6 +1,5 @@
 package ru.mipt.bit.platformer.graphics;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.GridPoint2;
@@ -17,14 +16,12 @@ import static ru.mipt.bit.platformer.graphics.GdxGameUtils.drawTextureRegionUnsc
 public final class TreeRenderer implements EntityRenderer {
 
     private final List<Tree> trees;
-    private final Texture texture;
     private final TextureRegion graphics;
     private final Rectangle rectangle;
 
-    public TreeRenderer(Collection<Tree> trees) {
+    public TreeRenderer(Collection<Tree> trees, TextureRegion graphics) {
         this.trees = new ArrayList<>(trees);
-        texture = new Texture("images/greenTree.png");
-        graphics = new TextureRegion(texture);
+        this.graphics = graphics;
         rectangle = createBoundingRectangle(graphics);
     }
 
@@ -40,10 +37,5 @@ public final class TreeRenderer implements EntityRenderer {
             );
             drawTextureRegionUnscaled(batch, graphics, rectangle, 0f);
         }
-    }
-
-    @Override
-    public void dispose() {
-        texture.dispose();
     }
 }

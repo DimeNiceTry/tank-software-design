@@ -2,6 +2,12 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.math.Interpolation;
 import ru.mipt.bit.platformer.graphics.GameRenderer;
 import ru.mipt.bit.platformer.graphics.TankRenderer;
 import ru.mipt.bit.platformer.graphics.TreeRenderer;
@@ -13,6 +19,7 @@ import ru.mipt.bit.platformer.model.Tank;
 import java.util.Arrays;
 
 import static com.badlogic.gdx.Input.Keys.*;
+import static ru.mipt.bit.platformer.graphics.GdxGameUtils.getSingleLayer;
 
 public final class TankGame extends ApplicationAdapter {
 
@@ -22,6 +29,9 @@ public final class TankGame extends ApplicationAdapter {
     private Tank tank;
     private KeyboardHandler keyboardHandler;
     private GameRenderer renderer;
+    private TiledMap background;
+    private Texture tankTexture;
+    private Texture treeTexture;
 
     public TankGame(LevelSource levelSource) {
         this.levelSource = levelSource;
@@ -30,6 +40,16 @@ public final class TankGame extends ApplicationAdapter {
     @Override
     public void create() {
         Level level = levelSource.load();
+        background = new TmxMapLoader().load("level.tmx");
+        try {
+            TiledMapTileLayer ground = getSingleLayer(background);
+            level.requireSize(ground.getWidth(), ground.getHeight());
+        } catch (IllegalArgumentException exception) {
+            background.dispose();
+            background = null;
+            throw exception;
+        }
+
         GameField field = new GameField(level.getWidth(), level.getHeight(), level.getTrees());
 
         tank = new Tank(field, level.getTankStart(), TANK_MOVEMENT_DURATION);
@@ -43,9 +63,11 @@ public final class TankGame extends ApplicationAdapter {
         keyboardHandler.bind(RIGHT, () -> tank.move(Direction.RIGHT));
         keyboardHandler.bind(D, () -> tank.move(Direction.RIGHT));
 
-        renderer = new GameRenderer(Arrays.asList(
-                new TankRenderer(tank),
-                new TreeRenderer(level.getTrees())
+        tankTexture = new Texture("images/tank_blue.png");
+        treeTexture = new Texture("images/greenTree.png");
+        renderer = new GameRenderer(background, Interpolation.smooth, Arrays.asList(
+                new TankRenderer(tank, new TextureRegion(tankTexture)),
+                new TreeRenderer(level.getTrees(), new TextureRegion(treeTexture))
         ));
     }
 
@@ -58,6 +80,17 @@ public final class TankGame extends ApplicationAdapter {
 
     @Override
     public void dispose() {
-        renderer.dispose();
+        if (renderer != null) {
+            renderer.dispose();
+        }
+        if (background != null) {
+            background.dispose();
+        }
+        if (tankTexture != null) {
+            tankTexture.dispose();
+        }
+        if (treeTexture != null) {
+            treeTexture.dispose();
+        }
     }
 }

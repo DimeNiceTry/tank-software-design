@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -22,20 +21,19 @@ public final class GameRenderer implements Disposable {
 
     private final List<EntityRenderer> entities;
     private final Batch batch;
-    private final TiledMap level;
     private final MapRenderer levelRenderer;
     private final TileMovement tileMovement;
 
-    public GameRenderer(Collection<? extends EntityRenderer> entities) {
+    public GameRenderer(TiledMap level, Interpolation interpolation,
+                        Collection<? extends EntityRenderer> entities) {
         this.entities = new ArrayList<>(entities);
         batch = new SpriteBatch();
-        level = new TmxMapLoader().load("level.tmx");
 
         TiledMapTileLayer groundLayer = getSingleLayer(level);
         levelRenderer = createSingleLayerMapRenderer(level, batch);
         tileMovement = new TileMovement(
                 groundLayer,
-                Interpolation.smooth
+                interpolation
         );
     }
 
@@ -54,10 +52,6 @@ public final class GameRenderer implements Disposable {
 
     @Override
     public void dispose() {
-        for (EntityRenderer entity : entities) {
-            entity.dispose();
-        }
-        level.dispose();
         batch.dispose();
     }
 }
